@@ -143,8 +143,14 @@ export function openMovementForm(existing) {
           type: 'button',
           class: 'btn ghost-danger',
           onclick: async () => {
-            // El diálogo reemplaza al formulario: si cancela, lo reabrimos.
-            if (!(await confirmDialog(`¿Eliminar "${existing.description}"?`))) return openMovementForm(existing);
+            const route = location.hash;
+            if (!(await confirmDialog(`¿Eliminar "${existing.description}"?`))) {
+              if (location.hash === route && !document.querySelector('.modal-overlay')) {
+                modal = openModal('Editar movimiento', form);
+                remove.focus();
+              }
+              return;
+            }
             if (await runAction(null, () => store.deleteTransaction(existing.id))) toast('Movimiento eliminado');
           },
         },
@@ -204,6 +210,6 @@ export function openMovementForm(existing) {
     });
   });
 
-  const modal = openModal(editing ? 'Editar movimiento' : 'Nuevo movimiento', form);
+  let modal = openModal(editing ? 'Editar movimiento' : 'Nuevo movimiento', form);
   setType(type);
 }

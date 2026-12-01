@@ -222,3 +222,48 @@ test('apertura mensual con historial de 20 000 movimientos, navegación y export
   assert.equal(calls.length, 104);
   assert.deepEqual(store.transactions, history.slice(0, 1));
 });
+
+test('al volver del mes al historial completo se recalculan los recuentos con los movimientos actuales', async () => {
+  const server = data('Historial');
+  server.transactions = [{ id: 8, categoryId: 3, accountId: null }];
+  api.get = async () => ({
+    ...server,
+    transactions: [],
+    transactionSummary: { total: 10, unassigned: 0, byCategory: { 2: 10 } },
+  });
+  await store.load({ month: 10, year: 2026 });
+  serve(server);
+  await store.load(null);
+  assert.equal(store.transactionCount, 1);
+  assert.equal(store.unassignedCount, 1);
+  assert.deepEqual(store.categoryCounts, { 3: 1 });
+});
+
+for (const { action, path, notice } of [
+  { action: () => store.resetData(), path: '/data/reset', notice: /se reiniciaron/ },
+  { action: () => store.restoreBackup({}), path: '/finance/backup/restore', notice: /se restauró/ },
+]) {
+  test(`${path} distingue el fallo de escritura del fallo de recarga y recupera los datos`, async () => {
+    serve(data('Inicial'));
+    await store.load(null);
+    api.post = async () => {
+      throw Error('Escritura rechazada');
+    };
+    await assert.rejects(action, /Escritura rechazada/);
+    assert.equal(store.syncError, null);
+    const writes = [];
+    api.post = async (url) => {
+      writes.push(url);
+    };
+    api.get = async () => {
+      throw Error('Red interrumpida');
+    };
+    await action();
+    assert.match(store.syncError, notice);
+    serve(data('Actualizado'));
+    await store.load();
+    assert.equal(store.syncError, null);
+    assert.equal(store.user.name, 'Actualizado');
+    assert.deepEqual(writes, [path]);
+  });
+}

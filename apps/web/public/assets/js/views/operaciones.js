@@ -32,9 +32,6 @@ function form(fields, label, action) {
   });
   return root;
 }
-async function refreshed() {
-  await store.load();
-}
 function transferForm(existing) {
   const d = existing?.data;
   const id = existing?.id ?? uuid();
@@ -75,7 +72,7 @@ function transferForm(existing) {
         throw Error('Elige cuentas distintas para el origen y el destino.');
       await api[existing ? 'put' : 'post'](`/finance/transfers/${id}`, payload);
       toast('Transferencia guardada');
-      await refreshed();
+      await store.refreshAfterWrite();
     },
   );
 }
@@ -115,7 +112,7 @@ function reconciliationForm(accounts) {
         note: note.value,
       });
       toast('Conciliación registrada');
-      await refreshed();
+      await store.refreshAfterWrite();
     },
   );
 }
@@ -170,7 +167,7 @@ function scheduleForm(existing) {
         creationKey,
       });
       toast('Recurrencia guardada');
-      await refreshed();
+      await store.refreshAfterWrite();
     },
   );
 }
@@ -193,7 +190,9 @@ function backupPanel() {
       const selected = file.files[0];
       if (!selected) return;
       if (selected.size > MAX_BACKUP_FILE_BYTES) throw Error('El archivo supera 40 MiB');
-      const data = JSON.parse((await selected.text()).replace(/^\uFEFF/, ''));
+      const text = await selected.text();
+      if (current !== selection) return;
+      const data = JSON.parse(text.replace(/^\uFEFF/, ''));
       if (selected.size > MAX_BACKUP_BYTES && new Blob([JSON.stringify(data)]).size > MAX_BACKUP_BYTES)
         throw Error('El respaldo supera 20 MiB en JSON compacto');
       const result = await api.post('/finance/backup/preview', data);
@@ -202,7 +201,7 @@ function backupPanel() {
       digest = result.digest;
       preview.textContent = `Moneda ${result.currency}: ${result.accounts} cuentas, ${result.transactions} movimientos, ${result.budgets} presupuestos, ${result.operations} operaciones, ${result.schedules} recurrencias, ${result.goals ?? 0} metas y ${result.goalEntries ?? 0} aportes/retiros de ahorro. Se reemplazarán tus datos activos. El perfil y la contraseña se conservan; la moneda será la del respaldo.`;
     } catch (e) {
-      toastError(e);
+      if (current === selection) toastError(e);
     }
   });
   const password = input('password', '', { autocomplete: 'current-password', required: true, maxlength: 128 });
@@ -215,6 +214,7 @@ function backupPanel() {
     'Restaurar datos',
     async () => {
       if (!pending || !digest) throw Error('Selecciona y revisa un respaldo válido');
+      const reviewedSelection = selection;
       if (
         !(await confirmDialog(
           'Se reemplazarán tus datos financieros. Descarga primero una copia actual. ¿Restaurar el archivo revisado?',
@@ -222,10 +222,10 @@ function backupPanel() {
         ))
       )
         return;
-      await api.post('/finance/backup/restore', { backup: pending, digest, password: password.value });
+      if (reviewedSelection !== selection || !file.isConnected) return;
+      await store.restoreBackup({ backup: pending, digest, password: password.value });
       password.value = '';
       toast('Respaldo restaurado');
-      await refreshed();
     },
   );
   return panel(
@@ -279,7 +279,7 @@ export function render(root) {
               await runAction(null, async () => {
                 const r = await api.post('/finance/schedules/run', {});
                 toast(`${r.generated} movimientos registrados${r.more ? '; pulsa otra vez para continuar' : ''}`);
-                await refreshed();
+                await store.refreshAfterWrite();
               });
             }),
             ...data.schedules.map((s) =>
@@ -293,7 +293,7 @@ export function render(root) {
                 button(s.data.active ? 'Pausar' : 'Reanudar', async () => {
                   await runAction(null, async () => {
                     await api.put(`/finance/schedules/${s.id}`, { ...s.data, active: !s.data.active });
-                    await refreshed();
+                    await store.refreshAfterWrite();
                   });
                 }),
               ]),
@@ -323,7 +323,7 @@ export function render(root) {
                         if (await confirmDialog('¿Eliminar ambos movimientos y la comisión de esta transferencia?'))
                           await runAction(null, async () => {
                             await api.del(`/finance/transfers/${o.id}`);
-                            await refreshed();
+                            await store.refreshAfterWrite();
                           });
                       }),
                     ]

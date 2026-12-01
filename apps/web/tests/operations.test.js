@@ -134,7 +134,7 @@ test('Perfil y Operaciones descargan el respaldo en JSON compacto', async (t) =>
   assert.equal(downloads.mock.callCount(), 2);
   for (const call of downloads.mock.calls) {
     const [file] = call.arguments;
-    assert.equal((await file.text()).replace(/^\uFEFF/, ''), JSON.stringify(data));
+    assert.equal(Buffer.from(await file.arrayBuffer()).toString('utf8'), JSON.stringify(data));
   }
 });
 
@@ -184,6 +184,35 @@ test('previsualiza y restaura una descarga anterior cuya sangría y BOM superan 
   assert.deepEqual(calls[1].body.backup, data);
   assert.equal(calls[1].body.digest, 'a'.repeat(64));
   assert.equal(control(form, 'Tu contraseña para confirmar').value, '');
+});
+
+test('cambiar de respaldo durante la confirmación requiere revisar y confirmar el nuevo archivo', async () => {
+  await reset();
+  const form = section('Respaldos y restauración').querySelector('form');
+  const file = form.querySelector('input[type=file]');
+  const selectFile = async (name) => {
+    const content = JSON.stringify({ name });
+    Object.defineProperty(file, 'files', { configurable: true, value: [new Blob([content])] });
+    file.dispatchEvent(new window.Event('change'));
+    await nextTurn();
+  };
+  const confirm = () =>
+    [...document.querySelectorAll('.modal-card button')].find((b) => b.textContent === 'Restaurar').click();
+  await selectFile('Primero');
+  control(form, 'Tu contraseña para confirmar').value = 'secret123';
+  await submit(form);
+  await selectFile('Segundo');
+  confirm();
+  await nextTurn();
+  assert.deepEqual(
+    calls.map((call) => call.path),
+    Array(2).fill('/finance/backup/preview'),
+  );
+  await submit(form);
+  confirm();
+  await nextTurn();
+  assert.equal(calls.length, 3);
+  assert.equal(calls[2].body.backup.name, 'Segundo');
 });
 
 test('descarta un archivo demasiado grande antes de leerlo', async (t) => {

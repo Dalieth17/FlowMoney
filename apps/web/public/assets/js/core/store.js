@@ -55,16 +55,20 @@ class Store {
       // Otra respuesta o una carga completa ya modificó la caché. El resultado
       // antiguo no se puede mezclar con IDs o importes de una versión distinta.
       await this.#replacement;
-      try {
-        await this.load();
-      } catch {
-        // La escritura SÍ terminó: no informar que falló ni invitar a duplicarla.
-        this.#syncError =
-          'El cambio se guardó, pero no se pudieron actualizar los datos en pantalla. Vuelve a cargar antes de continuar.';
-        this.#commit({});
-      }
+      await this.refreshAfterWrite();
     }
     return result;
+  }
+
+  async refreshAfterWrite(
+    message = 'El cambio se guardó, pero no se pudieron actualizar los datos en pantalla. Vuelve a cargar antes de continuar.',
+  ) {
+    try {
+      await this.load();
+    } catch {
+      this.#syncError = message;
+      this.#commit({});
+    }
   }
 
   async #replace(action) {
@@ -136,7 +140,10 @@ class Store {
         : '/bootstrap?transactions=none';
       const data = await api.get(path);
       if (revision !== this.#revision) return;
-      if (!period) data.transactions = await this.allTransactions(data.user.currency, revision);
+      if (!period) {
+        data.transactions = await this.allTransactions(data.user.currency, revision);
+        data.transactionSummary = null;
+      }
       if (revision !== this.#revision) return;
       this.#loadedMonth = period;
       setCurrency(data.user.currency);
@@ -151,13 +158,9 @@ class Store {
   async importTransactions(payload) {
     return this.#replace(async () => {
       const result = await api.post('/transactions/import', payload);
-      try {
-        await this.load();
-      } catch {
-        this.#syncError =
-          'La importación se guardó, pero no se pudieron actualizar los datos en pantalla. Vuelve a cargar el panel.';
-        this.#commit({});
-      }
+      await this.refreshAfterWrite(
+        'La importación se guardó, pero no se pudieron actualizar los datos en pantalla. Vuelve a cargar el panel.',
+      );
       return result;
     });
   }
@@ -268,7 +271,15 @@ class Store {
   async resetData() {
     return this.#replace(async () => {
       await api.post('/data/reset');
-      await this.load();
+      await this.refreshAfterWrite(
+        'Tus datos se reiniciaron. Vuelve a cargar el panel para ver los saldos actualizados.',
+      );
+    });
+  }
+  async restoreBackup(payload) {
+    return this.#replace(async () => {
+      await api.post('/finance/backup/restore', payload);
+      await this.refreshAfterWrite('El respaldo se restauró. Vuelve a cargar el panel para ver los datos restaurados.');
     });
   }
   /** Derecho de supresión: borra la cuenta de usuario en el servidor y vuelve a la página pública. */

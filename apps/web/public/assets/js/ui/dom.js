@@ -48,7 +48,7 @@ export function withAlpha(hex, alpha) {
 
 /** Descarga un texto como archivo (BOM para que Excel lea bien las tildes). */
 export function downloadText(filename, text, mime = 'text/csv;charset=utf-8') {
-  const url = URL.createObjectURL(new Blob(['﻿', text], { type: mime }));
+  const url = URL.createObjectURL(new Blob(mime.startsWith('text/csv') ? ['\uFEFF', text] : [text], { type: mime }));
   const link = h('a', { href: url, download: filename });
   document.body.append(link);
   link.click();

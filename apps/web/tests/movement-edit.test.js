@@ -44,3 +44,38 @@ test('un conflicto mantiene el borrador visible e identifica los campos sin avan
     ]);
   }
 });
+
+test('cancelar el borrado conserva el mismo formulario con los cambios pendientes', async (t) => {
+  const { document, window } = parseHTML('<html><body></body></html>');
+  Object.assign(globalThis, {
+    document,
+    window,
+    Node: window.Node,
+    location: { hash: '#/movimientos' },
+    requestAnimationFrame: () => 0,
+  });
+  t.after(closeModal);
+  t.mock.getter(store, 'categories', () => [{ id: 3, name: 'Otros' }]);
+  const del = t.mock.method(api, 'del', async () => {});
+  openMovementForm({
+    id: 7,
+    description: 'Inicial',
+    amount: 18,
+    type: 'EXPENSE',
+    categoryId: 3,
+    accountId: null,
+    date: Date.now(),
+    note: '',
+  });
+  const form = document.querySelector('form');
+  form.querySelector('textarea').value = 'Anotación pendiente';
+  form.querySelector('input[type=number]').value = '27';
+  form.querySelector('button.ghost-danger').click();
+  const cancel = [...document.querySelectorAll('.modal-card button')].find((b) => b.textContent === 'Cancelar');
+  cancel.click();
+  await nextTurn();
+  assert.equal(document.querySelector('form'), form);
+  assert.equal(form.querySelector('textarea').value, 'Anotación pendiente');
+  assert.equal(form.querySelector('input[type=number]').value, '27');
+  assert.equal(del.mock.callCount(), 0);
+});
