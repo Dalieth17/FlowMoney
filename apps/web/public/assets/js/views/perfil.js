@@ -1,3 +1,4 @@
+import { excelButton } from '../ui/exportExcel.js';
 // Vista Perfil: datos personales, moneda, contraseña y gestión de datos.
 import { h, field, mount, downloadText } from '../ui/dom.js';
 import { toast, confirmDialog, runAction, openModal, closeModal } from '../ui/feedback.js';
@@ -229,8 +230,9 @@ function dataPanel() {
       h('div', { class: 'data-action' }, [
         h('div', {}, [
           h('p', { class: 'da-t' }, 'Exportar movimientos'),
-          h('p', { class: 'da-s' }, 'Todos tus movimientos en un CSV para Excel o Sheets.'),
+          h('p', { class: 'da-s' }, 'Historial completo en Excel o CSV.'),
         ]),
+        excelButton(() => transactions, 'Historial completo', transactions.length === 0),
         h(
           'button',
           {

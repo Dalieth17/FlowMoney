@@ -1,3 +1,4 @@
+import { excelButton } from '../ui/exportExcel.js';
 // Vista Movimientos: lista del mes con búsqueda, filtros y exportación a CSV.
 import { h, mount } from '../ui/dom.js';
 import { movementFilter, filterIcon } from '../ui/movementFilter.js';
@@ -60,6 +61,8 @@ export function render(root, { month, year }) {
   });
   const resetControls = {};
   const listHost = h('div');
+  const period = `${year}-${String(month + 1).padStart(2, '0')}`;
+  const excel = excelButton(() => visible, period);
   const exportButton = h(
     'button',
     {
@@ -144,6 +147,7 @@ export function render(root, { month, year }) {
               h('button', { class: 'btn btn-primary sm', onclick: () => openMovementForm() }, 'Nuevo movimiento'),
             ),
     );
+    excel.disabled = visible.length === 0;
     exportButton.disabled = visible.length === 0;
     drawFilters();
     exportButton.title = `Exportar ${visible.length} movimientos${isFiltered() ? ' filtrados' : ' del mes'}`;
@@ -210,6 +214,7 @@ export function render(root, { month, year }) {
       h('div', { class: 'toolbar-end' }, [
         summary,
         h('button', { class: 'btn btn-ghost sm', onclick: openTransactionImport }, 'Importar CSV'),
+        excel,
         exportButton,
       ]),
     ]),
