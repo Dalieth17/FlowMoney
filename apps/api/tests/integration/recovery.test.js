@@ -49,6 +49,7 @@ before(async () => {
     });
   });
   await new Promise((resolve) => smtp.listen(0, '127.0.0.1', resolve));
+  delete process.env.RESEND_API_KEY;
   process.env.SMTP_HOST = '127.0.0.1';
   process.env.SMTP_PORT = String(smtp.address().port);
   process.env.PUBLIC_APP_URL = 'http://localhost:8080';

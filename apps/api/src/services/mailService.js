@@ -3,6 +3,23 @@ const config = require('../config');
 let transport;
 
 async function sendPasswordReset(email, link) {
+  const message = {
+    from: config.mail.from,
+    to: email,
+    subject: 'FlowMoney · Recupera tu contraseña',
+    text: `Recibimos una solicitud para cambiar tu contraseña de FlowMoney.\n\nAbre este enlace:\n${link}\n\nEl enlace caduca en 30 minutos y solo puede usarse una vez.\nSi no hiciste esta solicitud, puedes ignorar este correo.`,
+  };
+  if (config.mail.resendApiKey) {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${config.mail.resendApiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(message),
+      redirect: 'error',
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) throw new Error(`El proveedor de correo respondió con HTTP ${response.status}`);
+    return;
+  }
   transport ??= nodemailer.createTransport({
     host: config.mail.host,
     port: config.mail.port,
@@ -16,10 +33,7 @@ async function sendPasswordReset(email, link) {
     socketTimeout: 10000,
   });
   await transport.sendMail({
-    from: config.mail.from,
-    to: email,
-    subject: 'FlowMoney · Recupera tu contraseña',
-    text: `Recibimos una solicitud para cambiar tu contraseña de FlowMoney.\n\nAbre este enlace:\n${link}\n\nEl enlace caduca en 30 minutos y solo puede usarse una vez.\nSi no hiciste esta solicitud, puedes ignorar este correo.`,
+    ...message,
     disableFileAccess: true,
     disableUrlAccess: true,
   });

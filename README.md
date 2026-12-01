@@ -43,10 +43,11 @@ En localhost, Compose inicia **Mailpit**: abre http://localhost:8025 para leer e
 Los mensajes se capturan ahí y no se envían a tu bandeja real. Puedes usar cualquier correo de
 pruebas al registrarte. `MAIL_UI_PORT` cambia el puerto del buzón local.
 
-En producción configura `PUBLIC_APP_URL=https://tu-dominio`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`,
+Para Railway puedes usar [Resend por HTTPS](docs/railway.md#recuperación-de-contraseña-por-correo).
+Para enviar por SMTP en producción configura `PUBLIC_APP_URL=https://tu-dominio`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`,
 `SMTP_PASSWORD` y `SMTP_FROM` de tu proveedor de correo. Para 587 usa `SMTP_SECURE=false`
 (STARTTLS obligatorio en producción); para 465 usa `SMTP_SECURE=true`. El origen público se valida
-al arrancar y nunca se toma de cabeceras enviadas por el cliente. Sin SMTP configurado en producción
+al arrancar y nunca se toma de cabeceras enviadas por el cliente. Sin proveedor de correo configurado en producción
 se indica que la recuperación no está disponible. Si ejecutas Node sin Compose en desarrollo,
 apunta `SMTP_HOST`/`SMTP_PORT` a un servidor SMTP accesible desde ese proceso.
 

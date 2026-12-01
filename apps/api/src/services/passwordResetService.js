@@ -29,12 +29,12 @@ async function requestReset(email) {
     throw err;
   });
   if (issued) {
-    // SMTP no bloquea la respuesta ni revela si el correo está registrado.
+    // El envío no bloquea la respuesta ni revela si el correo está registrado.
     const link = `${config.publicUrl}/recover.html#token=${issued}`;
     Promise.resolve()
       .then(() => mail.sendPasswordReset(email, link))
       .catch(async () => {
-        logger.error('No se pudo entregar un correo de recuperación. Revisa la conexión SMTP.');
+        logger.error('No se pudo entregar un correo de recuperación. Revisa el proveedor de correo.');
         await resets
           .removeToken(userId, digest(issued))
           .catch(() => logger.error('No se pudo invalidar un enlace no entregado.'));

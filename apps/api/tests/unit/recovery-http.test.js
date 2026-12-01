@@ -1,5 +1,6 @@
 require('../helpers');
 process.env.RECOVERY_RATE_LIMIT = '3';
+delete process.env.RESEND_API_KEY;
 process.env.SMTP_HOST = '';
 const { test, after } = require('node:test');
 const assert = require('node:assert/strict');

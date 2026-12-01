@@ -51,11 +51,16 @@ en Railway; el mensaje de arranque de la aplicación muestra en cuál está escu
 La comprobación de arranque está en `/api/health`, con hasta 180 segundos de espera. No hace falta
 exponer MySQL a internet ni configurar un dominio separado para `/api`.
 
-## Correo opcional
+## Recuperación de contraseña por correo
 
-Para recuperar contraseñas por correo, configura también un proveedor SMTP y `PUBLIC_APP_URL`
-con HTTPS. En Railway no se inicia el Mailpit de desarrollo. Sin SMTP configurado, la aplicación
-funciona y la recuperación informa que el envío de correo no está disponible.
+En Resend, verifica un dominio que controles y crea una clave con permiso de envío para ese dominio.
+En **FlowMoney → Variables** del entorno de producción, guarda `RESEND_API_KEY` como secreto
+y define `MAIL_FROM` con una dirección del dominio verificado, por ejemplo
+`FlowMoney <recuperacion@tudominio.com>`. Define `PUBLIC_APP_URL` con el origen HTTPS de FlowMoney
+y aplica los cambios. Con esas variables la API entrega los mensajes a Resend por HTTPS.
+[Dominios en Resend](https://resend.com/domains) · [Claves de envío](https://resend.com/api-keys)
+
+También puedes usar la configuración SMTP del README si tu plan de Railway admite SMTP saliente.
 
 ## Validación y diagnóstico
 
