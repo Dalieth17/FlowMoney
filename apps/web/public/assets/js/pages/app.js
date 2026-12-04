@@ -1,6 +1,7 @@
 // Punto de entrada del panel (app.html): carga los datos, registra las vistas y arranca el router.
 import { h, clear } from '../ui/dom.js';
 import { applyBackground } from '../core/background.js';
+import { mountSidebarToggle } from '../ui/sidebar.js';
 import { store } from '../core/store.js';
 import { defineRoutes, mountRouter, render, shiftMonth, goToCurrentMonth } from '../core/router.js';
 import { monthLabel } from '../core/format.js';
@@ -56,6 +57,7 @@ function renderLoadError(err) {
 }
 
 async function init() {
+  mountSidebarToggle();
   mountThemeSwitches();
   $('new-mv').addEventListener('click', () => openMovementForm());
   $('prev-month').addEventListener('click', () => shiftMonth(-1));

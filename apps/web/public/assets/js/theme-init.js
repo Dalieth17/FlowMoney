@@ -17,4 +17,10 @@
     /* preferencia opcional */
   }
   document.documentElement.dataset.chartStyle = chartStyle;
+  try {
+    document.documentElement.dataset.sidebar =
+      localStorage.getItem('flowmoney.sidebar') === 'collapsed' ? 'collapsed' : 'expanded';
+  } catch {
+    document.documentElement.dataset.sidebar = 'expanded';
+  }
 })();

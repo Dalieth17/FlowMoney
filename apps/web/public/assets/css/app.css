@@ -241,6 +241,52 @@ input[type='file']::file-selector-button:hover {
   flex-direction: column;
   min-width: 0;
 }
+.logout-icon {
+  display: none;
+}
+.sidebar-toggle {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+}
+@media screen and (min-width: 861px) {
+  :root[data-sidebar='collapsed'] .app {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+  :root[data-sidebar='collapsed'] .sidebar {
+    padding: 22px 10px;
+  }
+  :root[data-sidebar='collapsed'] .sidebar .brand {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  :root[data-sidebar='collapsed'] .brand-name,
+  :root[data-sidebar='collapsed'] .side-nav .lbl,
+  :root[data-sidebar='collapsed'] .user-meta,
+  :root[data-sidebar='collapsed'] .logout-label {
+    display: none;
+  }
+  :root[data-sidebar='collapsed'] .side-nav a,
+  :root[data-sidebar='collapsed'] .user-card {
+    justify-content: center;
+  }
+  :root[data-sidebar='collapsed'] .side-foot {
+    padding-inline: 0;
+  }
+  :root[data-sidebar='collapsed'] .logout-icon {
+    display: block;
+    margin: auto;
+  }
+  :root[data-sidebar='collapsed'] .sidebar-arrow {
+    transform: rotate(180deg);
+    transform-origin: 15px 12px;
+  }
+}
+@media (max-width: 860px) {
+  .sidebar-toggle {
+    display: none;
+  }
+}
 .topbar {
   position: sticky;
   top: 0;
