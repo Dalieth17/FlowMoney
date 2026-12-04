@@ -17,7 +17,7 @@ body {
 .app {
   isolation: isolate;
   display: grid;
-  grid-template-columns: 244px 1fr;
+  grid-template-columns: 244px minmax(0, 1fr);
   min-height: 100vh;
 }
 .app::before {
@@ -250,6 +250,17 @@ input[type='file']::file-selector-button:hover {
   height: 40px;
 }
 @media screen and (min-width: 861px) {
+  .sidebar {
+    min-width: 0;
+    overflow-x: clip;
+  }
+  .sidebar .brand-name,
+  .sidebar .side-nav .lbl {
+    white-space: nowrap;
+  }
+  .sidebar-arrow {
+    transform-origin: 15px 12px;
+  }
   :root[data-sidebar='collapsed'] .app {
     grid-template-columns: 76px minmax(0, 1fr);
   }
@@ -280,6 +291,17 @@ input[type='file']::file-selector-button:hover {
   :root[data-sidebar='collapsed'] .sidebar-arrow {
     transform: rotate(180deg);
     transform-origin: 15px 12px;
+  }
+}
+@media screen and (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+  .app {
+    transition: grid-template-columns 220ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .sidebar {
+    transition: padding 220ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .sidebar-arrow {
+    transition: transform 220ms ease;
   }
 }
 @media (max-width: 860px) {
