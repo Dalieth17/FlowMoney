@@ -29,6 +29,10 @@ body {
   background: var(--app-background, url('../images/forest.webp')) center / cover no-repeat;
   opacity: var(--background-image-opacity);
 }
+:root[data-theme='mono'] .app::before {
+  /* La misma intensidad necesita más contraste sobre la superficie clara. */
+  opacity: clamp(0.06, calc(var(--background-image-opacity) * 3), 0.3);
+}
 .background-options {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));

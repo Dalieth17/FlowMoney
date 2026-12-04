@@ -2,7 +2,6 @@ export const BACKGROUNDS = [
   { id: 'none', name: 'Sin imagen', description: 'Un espacio limpio para tus cifras.' },
   { id: 'forest', name: 'Bosque', description: 'Verde y luz natural.' },
   { id: 'mountains', name: 'Montañas', description: 'Horizontes tranquilos.' },
-  { id: 'sea', name: 'Mar', description: 'Azules suaves y amplitud.' },
   { id: 'texture', name: 'Textura', description: 'Un detalle sutil y geométrico.' },
 ];
 const KEY = 'flowmoney.background';
