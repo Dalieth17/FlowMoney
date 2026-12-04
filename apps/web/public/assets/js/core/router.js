@@ -22,6 +22,13 @@ export function mountRouter(elements) {
 }
 
 export const getPeriod = () => ({ month: nav.month, year: nav.year });
+export function setPeriod(month, year) {
+  if (!Number.isInteger(month) || month < 0 || month > 11 || !Number.isInteger(year) || year < 2000 || year > 2100)
+    return;
+  nav.month = month;
+  nav.year = year;
+  render();
+}
 
 export function go(id) {
   const target = `#/${id}`;

@@ -5,6 +5,7 @@ import { store } from '../core/store.js';
 import { isoDate, isoDateToMs } from '../core/format.js';
 import { classify, confidenceLabel } from '../domain/classifier.js';
 import { movementFilter } from '../ui/movementFilter.js';
+import { datePicker } from '../ui/datePicker.js';
 import { scheduleDelete, hasPendingDelete } from '../ui/undoDelete.js';
 
 const AI_DEBOUNCE_MS = 180;
@@ -39,14 +40,7 @@ export function openMovementForm(existing) {
     placeholder: '0.00',
     value: existing ? String(existing.amount) : '',
   });
-  const date = h('input', {
-    class: 'input',
-    type: 'date',
-    min: '2000-01-01',
-    max: '2100-12-31',
-    required: true,
-    value: isoDate(existing?.date ?? Date.now()),
-  });
+  const date = datePicker(isoDate(existing?.date ?? Date.now()));
   const note = h('textarea', {
     class: 'input',
     rows: '2',
@@ -155,7 +149,7 @@ export function openMovementForm(existing) {
     field('Tipo', segmented),
     field('Descripción', description, 'La IA sugiere la categoría a partir de lo que escribas.'),
     suggestion,
-    h('div', { class: 'form-row' }, [field('Monto', amount), field('Fecha', date)]),
+    h('div', { class: 'form-row' }, [field('Monto', amount), field('Fecha', date.root)]),
     h('div', { class: 'form-row movement-form-selectors' }, [category.root, account.root]),
     field('Nota', note),
     h('div', { class: 'modal-actions' }, [

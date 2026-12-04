@@ -14,6 +14,72 @@ body {
 }
 
 /* ---------- Shell ---------- */
+.calendar-period {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 8px;
+}
+.date-picker {
+  min-width: 0;
+}
+.date-trigger {
+  text-align: left;
+  cursor: pointer;
+}
+.date-calendar {
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+.date-calendar .filter-trigger {
+  padding: 8px;
+}
+.date-calendar .filter-symbol {
+  display: none;
+}
+.calendar-week,
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  text-align: center;
+}
+.calendar-week {
+  margin: 14px 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.calendar-day {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+}
+.calendar-day:hover {
+  background: var(--card-2);
+}
+.calendar-day[aria-current='date'] {
+  box-shadow: inset 0 0 0 1px var(--pine);
+}
+.calendar-day[aria-pressed='true'] {
+  background: var(--pine);
+  color: var(--on-pine);
+}
+.date-calendar > .btn {
+  margin-top: 10px;
+}
+.month-nav button#month-label {
+  width: auto;
+  padding: 0 10px;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 14px;
+}
 .unsaved-notice {
   padding: 20px;
   border-top: 2px solid var(--brass);

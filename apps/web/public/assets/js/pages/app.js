@@ -10,6 +10,9 @@ import { openMovementForm } from '../forms/movementForm.js';
 import { mountThemeSwitches, THEME_EVENT } from '../core/theme.js';
 import { CHART_STYLE_EVENT } from '../core/chartStyle.js';
 import { runAction } from '../ui/feedback.js';
+import { openModal } from '../ui/feedback.js';
+import { getPeriod, setPeriod } from '../core/router.js';
+import { periodFields } from '../ui/datePicker.js';
 import * as resumen from '../views/resumen.js';
 import * as movimientos from '../views/movimientos.js';
 import * as cuentas from '../views/cuentas.js';
@@ -59,6 +62,43 @@ function renderLoadError(err) {
 
 async function init() {
   mountSidebarToggle();
+  const oldLabel = $('month-label');
+  const periodButton = h(
+    'button',
+    {
+      id: 'month-label',
+      type: 'button',
+      'aria-label': 'Elegir mes y año',
+      title: 'Elegir mes y año',
+      onclick: () => {
+        let { month, year } = getPeriod();
+        const fields = periodFields(month, year, (m, y) => {
+          month = m;
+          year = y;
+        });
+        const modal = openModal(
+          'Elegir mes y año',
+          h('div', { class: 'form' }, [
+            fields,
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'btn btn-primary',
+                onclick: () => {
+                  modal.close();
+                  setPeriod(month, year);
+                },
+              },
+              'Ver período',
+            ),
+          ]),
+        );
+      },
+    },
+    oldLabel.textContent,
+  );
+  oldLabel.replaceWith(periodButton);
   const privacy = h('button', {
     type: 'button',
     class: 'btn btn-ghost sm no-print',
