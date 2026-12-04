@@ -1,5 +1,6 @@
 import { excelButton } from '../ui/exportExcel.js';
 import { backgroundPanel } from '../ui/backgroundPanel.js';
+import { movementFilter } from '../ui/movementFilter.js';
 // Vista Perfil: datos personales, moneda, contraseña y gestión de datos.
 import { h, field, mount, downloadText } from '../ui/dom.js';
 import { toast, confirmDialog, runAction, openModal, closeModal } from '../ui/feedback.js';
@@ -28,18 +29,24 @@ function personalPanel() {
   const user = store.user;
   const name = h('input', { class: 'input', type: 'text', maxlength: '80', autocomplete: 'name', value: user.name });
   const email = h('input', { class: 'input', type: 'email', value: user.email, readonly: true });
-  const currency = h(
-    'select',
-    { class: 'input' },
-    CURRENCIES.map((c) => h('option', { value: c.code, selected: c.code === user.currency }, c.label)),
-  );
+  const currency = movementFilter({
+    key: 'currency',
+    label: 'Moneda',
+    value: user.currency,
+    options: CURRENCIES.map((c) => ({ value: c.code, name: c.label })),
+  });
   const submit = h('button', { type: 'submit', class: 'btn btn-primary' }, 'Guardar cambios');
   const exchange = currencyExchange(currency, user);
 
   const form = h('form', { class: 'form', novalidate: true }, [
     field('Nombre', name),
     field('Correo', email, 'El correo es tu usuario para ingresar; no se puede cambiar.'),
-    field('Moneda', currency, 'Al cambiarla se convierten tus importes con la tasa que confirmes.'),
+    currency.root.tagName === 'SELECT'
+      ? field('Moneda', currency.root, 'Al cambiarla se convierten tus importes con la tasa que confirmes.')
+      : h('div', { class: 'field' }, [
+          currency.root,
+          h('p', { class: 'field-hint' }, 'Al cambiarla se convierten tus importes con la tasa que confirmes.'),
+        ]),
     exchange.element,
     user.lastCurrencyChange ? h('p', { class: 'field-hint' }, currencyChangeNote(user.lastCurrencyChange)) : null,
     h('div', { class: 'modal-actions' }, [h('div', { class: 'spacer' }), submit]),

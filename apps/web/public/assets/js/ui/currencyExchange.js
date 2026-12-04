@@ -90,7 +90,7 @@ export function currencyExchange(select, user) {
     else status.textContent = 'Tasa manual: comprueba el valor antes de confirmar.';
   });
   rate.addEventListener('input', showPreview);
-  select.addEventListener('change', () => {
+  (select.root ?? select).addEventListener('change', () => {
     revision++;
     element.hidden = select.value === user.currency;
     if (!element.hidden && mode.value === 'automatic') consult();
