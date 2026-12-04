@@ -37,8 +37,7 @@ function positionOpenMenu(event) {
   if (menu && event.target !== menu) place(menu);
 }
 
-export function movementFilter({ key, label, options, value, onChange }) {
-  const id = `movement-filter-${key}`;
+export function movementFilter({ key, label, options, value, onChange = () => {}, id = `movement-filter-${key}` }) {
   const native = h('select', { class: 'input', 'aria-label': label });
   if (typeof native.showPopover !== 'function') {
     for (const item of options)
@@ -46,6 +45,12 @@ export function movementFilter({ key, label, options, value, onChange }) {
     native.onchange = () => onChange(native.value);
     return {
       root: native,
+      get value() {
+        return native.value;
+      },
+      set value(value) {
+        native.value = value;
+      },
       reset: () => {
         native.value = options[0].value;
         native.focus();
@@ -158,6 +163,7 @@ export function movementFilter({ key, label, options, value, onChange }) {
         break;
       case 'Escape':
         event.preventDefault();
+        event.stopPropagation();
         close();
         return;
       case 'Tab':
@@ -181,6 +187,13 @@ export function movementFilter({ key, label, options, value, onChange }) {
   });
   return {
     root,
+    get value() {
+      return options[selected].value;
+    },
+    set value(value) {
+      const index = options.findIndex((item) => item.value === value);
+      if (index >= 0) update(index);
+    },
     reset: () => {
       update(0);
       trigger.focus();

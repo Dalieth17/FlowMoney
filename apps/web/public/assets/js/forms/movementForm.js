@@ -4,6 +4,7 @@ import { openModal, closeModal, toast, confirmDialog, runAction } from '../ui/fe
 import { store } from '../core/store.js';
 import { isoDate, isoDateToMs } from '../core/format.js';
 import { classify, confidenceLabel } from '../domain/classifier.js';
+import { movementFilter } from '../ui/movementFilter.js';
 
 const AI_DEBOUNCE_MS = 180;
 
@@ -51,22 +52,27 @@ export function openMovementForm(existing) {
     value: existing?.note ?? '',
   });
 
-  const category = h(
-    'select',
-    { class: 'input' },
-    store.categories.map((c) =>
-      h('option', { value: String(c.id), selected: c.id === existing?.categoryId }, `${c.icon}  ${c.name}`),
-    ),
-  );
-  category.addEventListener('change', () => {
-    categoryTouched = true;
+  const category = movementFilter({
+    key: 'categoryId',
+    id: 'movement-form-category',
+    label: 'Categoría',
+    value: String(existing?.categoryId ?? store.categories[0]?.id ?? ''),
+    options: store.categories.length
+      ? store.categories.map((c) => ({ value: String(c.id), name: c.name, icon: c.icon, color: c.color }))
+      : [{ value: '', name: 'Sin categorías disponibles' }],
+    onChange: () => {
+      categoryTouched = true;
+    },
   });
 
   const defaultAccountId = editing ? existing.accountId : (store.accounts[0]?.id ?? null);
-  const account = h('select', { class: 'input' }, [
-    ...store.accounts.map((a) => h('option', { value: String(a.id), selected: a.id === defaultAccountId }, a.name)),
-    h('option', { value: '', selected: defaultAccountId == null }, 'Sin cuenta'),
-  ]);
+  const account = movementFilter({
+    key: 'accountId',
+    id: 'movement-form-account',
+    label: 'Cuenta',
+    value: defaultAccountId == null ? '' : String(defaultAccountId),
+    options: [...store.accounts.map((a) => ({ value: String(a.id), name: a.name })), { value: '', name: 'Sin cuenta' }],
+  });
 
   // ---- Tipo (ingreso / gasto) ----
   const typeButtons = {};
@@ -147,7 +153,7 @@ export function openMovementForm(existing) {
     field('Descripción', description, 'La IA sugiere la categoría a partir de lo que escribas.'),
     suggestion,
     h('div', { class: 'form-row' }, [field('Monto', amount), field('Fecha', date)]),
-    h('div', { class: 'form-row' }, [field('Categoría', category), field('Cuenta', account)]),
+    h('div', { class: 'form-row movement-form-selectors' }, [category.root, account.root]),
     field('Nota', note),
     h('div', { class: 'modal-actions' }, [
       remove,
@@ -161,6 +167,7 @@ export function openMovementForm(existing) {
     e.preventDefault();
     const value = Number.parseFloat(amount.value);
     if (!description.value.trim()) return toast('Escribe una descripción', 'warn');
+    if (!category.value) return toast('Crea una categoría antes de registrar el movimiento', 'warn');
     if (!(value >= 0.01)) return toast('El monto mínimo es 0.01', 'warn');
     if (!date.value) return toast('Elige una fecha', 'warn');
     const timestamp = isoDateToMs(date.value);
