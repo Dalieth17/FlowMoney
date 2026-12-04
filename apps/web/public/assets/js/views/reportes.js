@@ -1,5 +1,6 @@
 // Vista Reportes: resumen, dona por categoría y barras de 6 meses. Exporta a PDF (imprimir).
-import { h, mount, field } from '../ui/dom.js';
+import { h, mount } from '../ui/dom.js';
+import { movementFilter } from '../ui/movementFilter.js';
 import { donutChart, barsChart } from '../ui/financialChart.js';
 import { statCard, panel, emptyState } from '../ui/widgets.js';
 import { store } from '../core/store.js';
@@ -20,19 +21,20 @@ export async function render(root, { month, year }) {
     renders.get(root) === token &&
     store.user.currency === currency;
   if (!['all', 'none', ...store.accounts.map((a) => String(a.id))].includes(selectedAccount)) selectedAccount = 'all';
-  const account = h(
-    'select',
-    {
-      class: 'input',
-      onchange: () => {
-        selectedAccount = account.value;
-        render(root, { month, year });
-      },
+  const account = movementFilter({
+    key: 'accountId',
+    label: 'Filtrar por cuenta',
+    value: selectedAccount,
+    options: [
+      { value: 'all', name: 'Todas las cuentas' },
+      { value: 'none', name: 'Sin cuenta' },
+      ...store.accounts.map((a) => ({ value: String(a.id), name: a.name })),
+    ],
+    onChange: (value) => {
+      selectedAccount = value;
+      render(root, { month, year });
     },
-    [['all', 'Todas las cuentas'], ['none', 'Sin cuenta'], ...store.accounts.map((a) => [String(a.id), a.name])].map(
-      ([value, label]) => h('option', { value, selected: value === selectedAccount }, label),
-    ),
-  );
+  });
   const pdf = h(
     'button',
     { class: 'btn btn-ghost sm no-print', disabled: true, onclick: () => window.print() },
@@ -49,7 +51,7 @@ export async function render(root, { month, year }) {
     root,
     h('div', { class: 'toolbar' }, [
       h('p', { class: 'muted' }, `Resumen de ${monthLabel(month, year)} · ${scope}`),
-      h('div', { class: 'no-print' }, field('Filtrar por cuenta', account)),
+      h('div', { class: 'no-print report-account-filter' }, account.root),
       pdf,
     ]),
     body,

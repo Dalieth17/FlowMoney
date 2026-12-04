@@ -112,7 +112,7 @@ header.top {
   color: var(--on-pine);
 }
 .btn-primary:hover {
-  background: color-mix(in srgb, var(--pine) 86%, var(--ink));
+  background: var(--primary-hover);
 }
 .btn-ghost {
   background: transparent;

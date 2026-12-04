@@ -15,9 +15,53 @@ body {
 
 /* ---------- Shell ---------- */
 .app {
+  isolation: isolate;
   display: grid;
   grid-template-columns: 244px 1fr;
   min-height: 100vh;
+}
+.app::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('../images/forest.webp') center / cover no-repeat;
+  opacity: var(--background-image-opacity);
+}
+.report-account-filter {
+  min-width: min(260px, 100%);
+  max-width: 100%;
+}
+input[type='file'].input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  background: var(--card-2);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+input[type='file']::file-selector-button {
+  margin-right: 12px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--pine);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+input[type='file']::file-selector-button:hover {
+  background: var(--pine);
+  color: var(--on-pine);
+}
+@media print {
+  .app::before {
+    display: none;
+  }
 }
 .sidebar {
   position: sticky;
@@ -257,7 +301,7 @@ body {
   color: var(--on-pine);
 }
 .btn-primary:hover {
-  background: color-mix(in srgb, var(--pine) 86%, var(--ink));
+  background: var(--primary-hover);
 }
 .btn-ghost {
   background: var(--card);
@@ -459,34 +503,34 @@ body {
   border-radius: 3px;
 }
 .theme-prev.green {
-  background: #08090a;
-  box-shadow: inset 0 0 0 1px #23252a;
+  background: #101211;
+  box-shadow: inset 0 0 0 1px #2a302d;
 }
 .theme-prev.green i:nth-child(1) {
   background: #ffffff;
   width: 70%;
 }
 .theme-prev.green i {
-  background: #383b3f;
+  background: #2a302d;
 }
 .theme-prev.green i:nth-child(3) {
-  background: #2fdc8a;
+  background: #34d399;
   margin-top: auto;
   height: 8px;
 }
 .theme-prev.mono {
   background: #ffffff;
-  box-shadow: inset 0 0 0 1px #e4e4e7;
+  box-shadow: inset 0 0 0 1px #e2e8e5;
 }
 .theme-prev.mono i {
-  background: #d4d4d8;
+  background: #e2e8e5;
 }
 .theme-prev.mono i:nth-child(1) {
-  background: #0a0a0a;
+  background: #111827;
   width: 70%;
 }
 .theme-prev.mono i:nth-child(3) {
-  background: #0a0a0a;
+  background: #047857;
   margin-top: auto;
   height: 8px;
 }

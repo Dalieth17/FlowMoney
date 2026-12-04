@@ -1,8 +1,8 @@
-// Tema elegido por la persona: "Verde y negro" (por defecto) o "Blanco y negro".
+// Tema elegido por la persona: "Oscuro" (por defecto) o "Claro".
 // Se guarda en este navegador y se aplica con <html data-theme="…">.
 
-// Íconos del selector (SVG propio, sin datos del usuario): hoja para Verde y negro;
-// cuadrados contrastados para Blanco y negro. Ambos heredan el color del botón.
+// Íconos del selector (SVG propio, sin datos del usuario): hoja para Oscuro;
+// cuadrados contrastados para Claro. Ambos heredan el color del botón.
 const ICONS = {
   green:
     '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 4c-7-1-13 2-13 8a5 5 0 0 0 5 5c6 0 9-6 8-13Z"/><path d="m4 20 11-11"/></svg>',
@@ -10,8 +10,8 @@ const ICONS = {
 };
 
 export const THEMES = Object.freeze([
-  { id: 'green', label: 'Verde y negro', icon: ICONS.green },
-  { id: 'mono', label: 'Blanco y negro', icon: ICONS.mono },
+  { id: 'green', label: 'Oscuro', icon: ICONS.green },
+  { id: 'mono', label: 'Claro', icon: ICONS.mono },
 ]);
 export const DEFAULT_THEME = 'green';
 const KEY = 'flowmoney.theme';

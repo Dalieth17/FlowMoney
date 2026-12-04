@@ -1,82 +1,71 @@
 /* tokens.css — sistema de diseño compartido (landing, login y panel). */
 /*
  * Dos temas que elige la persona (selector en la barra superior y en Perfil):
- *   green → "Verde y negro": lienzo casi negro, un solo acento verde (por defecto).
- *   mono  → "Blanco y negro": lienzo blanco, solo tinta negra.
+ *   green → Oscuro (por defecto).
+ *   mono  → Claro. Se conservan las claves para recordar las preferencias guardadas.
  * Los nombres de las variables se conservan (paper, ink, pine…) para que todos los
  * componentes cambien de tema sin tocarlos: cada tema redefine qué color es cada rol.
  */
 :root,
 :root[data-theme='green'] {
   color-scheme: dark;
-  /* Superficies: lienzo → tarjeta → elevada */
-  --paper: #08090a;
-  --paper-2: #161718;
-  --card: #0f1011;
-  --card-2: #161718;
-
-  /* Texto (--muted cumple AA sobre el lienzo y las tarjetas) */
-  --ink: #ffffff;
-  --ink-soft: #d0d6e0;
-  --muted: #8a8f98;
-
-  /* Acento único de acción e ingresos; neutros para lo demás; rojo solo para alertas */
-  --pine: #2fdc8a;
-  --pine-deep: #0f1011;
-  --sage: #2fdc8a;
-  --brass: #d0d6e0;
-  --brass-deep: #8a8f98;
-  --clay: #eb5757;
-
-  /* Texto sobre los rellenos de color */
-  --on-pine: #08090a;
-  --on-pine-deep: #ffffff;
-  --on-clay: #ffffff;
-
-  /* Líneas finas en lugar de sombras */
-  --line: #23252a;
-  --line-soft: #1b1d20;
-  --shadow: 0 0 0 1px rgba(255, 255, 255, 0.02);
-  --overlay: rgba(0, 0, 0, 0.6);
+  --paper: #101211;
+  --paper-2: #202522;
+  --card: #191c1b;
+  --card-2: #202522;
+  --ink: #f4f6f5;
+  --ink-soft: #9ca8a2;
+  --muted: #9ca8a2;
+  --pine: #34d399;
+  --primary-hover: #10b981;
+  --pine-deep: #191c1b;
+  --sage: #34d399;
+  --brass: #fbbf24;
+  --brass-deep: #fbbf24;
+  --clay: #f87171;
+  --information: #60a5fa;
+  --on-pine: #101211;
+  --on-pine-deep: #f4f6f5;
+  --on-clay: #101211;
+  --line: #2a302d;
+  --line-soft: #2a302d;
+  --shadow: 0 2px 12px #00000018;
+  --overlay: #00000099;
   --radius: 12px;
-
-  /* Colores que lee el 3D (Three.js) */
-  --scene-grid: #23252a;
-  --scene-past: #1f9e63;
+  --scene-grid: #2a302d;
+  --scene-past: #10b981;
+  --background-image-opacity: 0.035;
 }
 
 :root[data-theme='mono'] {
   color-scheme: light;
-  --paper: #ffffff;
-  --paper-2: #f4f4f5;
+  --paper: #f7f8fa;
+  --paper-2: #f1f5f3;
   --card: #ffffff;
-  --card-2: #f7f7f8;
-
-  --ink: #0a0a0a;
-  --ink-soft: #2b2b30;
-  --muted: #62626a;
-
-  --pine: #0a0a0a;
-  --pine-deep: #0a0a0a;
-  --sage: #62626a;
-  --brass: #3a3a40;
-  --brass-deep: #2b2b30;
-  --clay: #d93d3d;
-
+  --card-2: #f1f5f3;
+  --ink: #111827;
+  --ink-soft: #64748b;
+  --muted: #64748b;
+  --pine: #047857;
+  --primary-hover: #065f46;
+  --pine-deep: #047857;
+  --sage: #047857;
+  --brass: #b45309;
+  --brass-deep: #b45309;
+  --clay: #dc2626;
+  --information: #2563eb;
   --on-pine: #ffffff;
   --on-pine-deep: #ffffff;
   --on-clay: #ffffff;
-
-  --line: #e4e4e7;
-  --line-soft: #efeff1;
-  --shadow: 0 1px 2px rgba(10, 10, 10, 0.04);
-  --overlay: rgba(10, 10, 10, 0.35);
+  --line: #e2e8e5;
+  --line-soft: #e2e8e5;
+  --shadow: 0 2px 12px #11182708;
+  --overlay: #11182759;
   --radius: 12px;
-
-  --scene-grid: #e4e4e7;
-  --scene-past: #3a3a40;
+  --scene-grid: #e2e8e5;
+  --scene-past: #065f46;
+  --background-image-opacity: 0.045;
 }
-
 :root {
   /* Una sola familia (Inter) para todo, como pide el sistema de diseño */
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
