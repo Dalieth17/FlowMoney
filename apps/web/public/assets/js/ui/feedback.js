@@ -7,7 +7,7 @@ const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabi
 let active = null;
 
 export function openModal(title, content, { onClose } = {}) {
-  closeModal();
+  closeModal(true);
   const previousFocus = document.activeElement;
   const titleId = `modal-title-${Date.now()}`;
 
@@ -41,7 +41,23 @@ export function openModal(title, content, { onClose } = {}) {
   document.body.append(overlay);
   document.body.style.overflow = 'hidden';
   document.addEventListener('keydown', onKey);
-  active = { overlay, onKey, previousFocus, onClose };
+  let dirty = false;
+  const markDirty = () => {
+    dirty = true;
+  };
+  card.addEventListener('input', markDirty);
+  card.addEventListener('change', markDirty);
+  card.addEventListener('click', (event) => {
+    if (event.target.closest('.seg, .sugg-chip')) markDirty();
+  });
+  const beforeUnload = (event) => {
+    if (dirty) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
+  };
+  window.addEventListener('beforeunload', beforeUnload);
+  active = { overlay, onKey, previousFocus, onClose, beforeUnload, isDirty: () => dirty };
 
   requestAnimationFrame(() => {
     if (active?.overlay === overlay) card.querySelector('.modal-body ' + FOCUSABLE)?.focus();
@@ -49,15 +65,47 @@ export function openModal(title, content, { onClose } = {}) {
   // Una respuesta tardía solo puede cerrar el formulario que inició su petición.
   return {
     close: () => {
-      if (active?.overlay === overlay) closeModal();
+      if (active?.overlay === overlay) closeModal(true);
     },
   };
 }
 
-export function closeModal() {
+export function closeModal(force = false) {
   if (!active) return;
-  const { overlay, onKey, previousFocus, onClose } = active;
+  if (force !== true && active.isDirty()) {
+    const card = active.overlay.querySelector('.modal-card');
+    if (card.querySelector('.unsaved-notice')) return;
+    const keep = h(
+      'button',
+      {
+        type: 'button',
+        class: 'btn btn-primary',
+        onclick: () => {
+          notice.remove();
+          card.querySelector('input, textarea, button')?.focus();
+        },
+      },
+      'Seguir editando',
+    );
+    const notice = h('div', { class: 'unsaved-notice', role: 'alert', tabindex: '-1' }, [
+      h('strong', {}, 'Tienes cambios sin guardar'),
+      h('p', {}, 'Puedes continuar editando o descartar lo que escribiste.'),
+      h('div', { class: 'modal-actions' }, [
+        keep,
+        h(
+          'button',
+          { type: 'button', class: 'btn ghost-danger', onclick: () => closeModal(true) },
+          'Descartar cambios',
+        ),
+      ]),
+    ]);
+    card.append(notice);
+    keep.focus();
+    return;
+  }
+  const { overlay, onKey, previousFocus, onClose, beforeUnload } = active;
   active = null;
+  window.removeEventListener('beforeunload', beforeUnload);
   document.removeEventListener('keydown', onKey);
   overlay.remove();
   document.body.style.overflow = '';
@@ -92,7 +140,7 @@ export function confirmDialog(message, { confirmText = 'Eliminar', danger = true
     const done = (value) => {
       if (settled) return;
       settled = true;
-      closeModal();
+      closeModal(true);
       resolve(value);
     };
     openModal(

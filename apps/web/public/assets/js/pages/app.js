@@ -2,6 +2,7 @@
 import { h, clear } from '../ui/dom.js';
 import { applyBackground } from '../core/background.js';
 import { mountSidebarToggle } from '../ui/sidebar.js';
+import { amountsHidden, toggleAmounts } from '../core/privacy.js';
 import { store } from '../core/store.js';
 import { defineRoutes, mountRouter, render, shiftMonth, goToCurrentMonth } from '../core/router.js';
 import { monthLabel } from '../core/format.js';
@@ -58,6 +59,24 @@ function renderLoadError(err) {
 
 async function init() {
   mountSidebarToggle();
+  const privacy = h('button', {
+    type: 'button',
+    class: 'btn btn-ghost sm no-print',
+    onclick: () => {
+      toggleAmounts();
+      syncPrivacy();
+      if (store.user && location.hash !== '#/perfil') render();
+    },
+  });
+  function syncPrivacy() {
+    const hidden = amountsHidden();
+    privacy.textContent = hidden ? 'Mostrar montos' : 'Ocultar montos';
+    privacy.setAttribute('aria-pressed', String(hidden));
+    privacy.title = 'Oculta importes en pantalla. Los formularios y archivos exportados conservan sus valores.';
+    document.documentElement.dataset.hideAmounts = String(hidden);
+  }
+  syncPrivacy();
+  $('new-mv').before(privacy);
   mountThemeSwitches();
   $('new-mv').addEventListener('click', () => openMovementForm());
   $('prev-month').addEventListener('click', () => shiftMonth(-1));

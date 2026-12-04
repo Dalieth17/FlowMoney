@@ -5,10 +5,13 @@ import { store } from '../core/store.js';
 import { isoDate, isoDateToMs } from '../core/format.js';
 import { classify, confidenceLabel } from '../domain/classifier.js';
 import { movementFilter } from '../ui/movementFilter.js';
+import { scheduleDelete, hasPendingDelete } from '../ui/undoDelete.js';
 
 const AI_DEBOUNCE_MS = 180;
 
 export function openMovementForm(existing) {
+  if (existing && hasPendingDelete(existing.id))
+    return toast('Eliminación pendiente. Pulsa Deshacer para conservar y editar este movimiento.', 'warn');
   if (existing?.operationId) {
     location.hash = '#/operaciones';
     return toast('Gestiona la transferencia o consulta el ajuste en Operaciones', 'warn');
@@ -141,7 +144,7 @@ export function openMovementForm(existing) {
           onclick: async () => {
             // El diálogo reemplaza al formulario: si cancela, lo reabrimos.
             if (!(await confirmDialog(`¿Eliminar "${existing.description}"?`))) return openMovementForm(existing);
-            if (await runAction(null, () => store.deleteTransaction(existing.id))) toast('Movimiento eliminado');
+            scheduleDelete(existing.id, () => store.deleteTransaction(existing.id));
           },
         },
         'Eliminar',

@@ -108,6 +108,7 @@ export function movementFilter({ key, label, options, value, onChange = () => {}
           update(index);
           close();
           onChange(item.value);
+          root.dispatchEvent(new Event('change', { bubbles: true }));
         },
       },
       [badge, h('span', {}, item.name), h('i', { class: 'filter-tick', 'aria-hidden': 'true' })],
