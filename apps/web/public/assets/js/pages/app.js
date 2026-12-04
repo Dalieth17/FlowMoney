@@ -1,5 +1,6 @@
 // Punto de entrada del panel (app.html): carga los datos, registra las vistas y arranca el router.
 import { h, clear } from '../ui/dom.js';
+import { applyBackground } from '../core/background.js';
 import { store } from '../core/store.js';
 import { defineRoutes, mountRouter, render, shiftMonth, goToCurrentMonth } from '../core/router.js';
 import { monthLabel } from '../core/format.js';
@@ -17,6 +18,7 @@ import * as perfil from '../views/perfil.js';
 import * as operaciones from '../views/operaciones.js';
 import * as metas from '../views/metas.js';
 
+applyBackground();
 // monthScoped: la vista depende del mes elegido (muestra el selector de mes).
 const ROUTES = [
   { id: 'metas', title: 'Metas de ahorro', monthScoped: false, render: metas.render },

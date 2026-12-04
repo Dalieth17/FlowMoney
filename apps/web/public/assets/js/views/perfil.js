@@ -1,4 +1,5 @@
 import { excelButton } from '../ui/exportExcel.js';
+import { backgroundPanel } from '../ui/backgroundPanel.js';
 // Vista Perfil: datos personales, moneda, contraseña y gestión de datos.
 import { h, field, mount, downloadText } from '../ui/dom.js';
 import { toast, confirmDialog, runAction, openModal, closeModal } from '../ui/feedback.js';
@@ -18,7 +19,7 @@ export function render(root) {
     root,
     h('div', { class: 'profile-grid' }, [
       h('div', { class: 'profile-col' }, [personalPanel(), appearancePanel(), chartStylePanel(), securityPanel()]),
-      h('div', { class: 'profile-col' }, [dataPanel()]),
+      h('div', { class: 'profile-col' }, [backgroundPanel(), dataPanel()]),
     ]),
   );
 }
@@ -92,7 +93,7 @@ function appearancePanel() {
       h('span', { class: `theme-prev ${t.id}`, 'aria-hidden': 'true' }, [h('i'), h('i'), h('i')]),
       h('span', { class: 'theme-txt' }, [
         h('b', {}, t.label),
-        h('span', {}, t.id === 'green' ? 'Fondo oscuro con acentos verdes.' : 'Fondo claro, solo tinta negra.'),
+        h('span', {}, t.id === 'green' ? 'Fondo oscuro con acentos verdes.' : 'Fondo claro con acentos verdes.'),
       ]),
     ]),
   );
