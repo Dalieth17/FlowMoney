@@ -1,0 +1,131 @@
+/* Original FlowMoney artwork, shared across public and authenticated pages. */
+.brand .flowmoney-wordmark,
+.bp-brand .flowmoney-wordmark {
+  display: block;
+  width: 180px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 1;
+  object-fit: contain;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+.bp-brand .flowmoney-wordmark {
+  width: 270px;
+}
+.sidebar .brand {
+  min-width: 0;
+}
+.sidebar .brand .flowmoney-wordmark {
+  width: 190px;
+}
+.brand .flowmoney-icon {
+  display: none;
+}
+@media screen and (min-width: 861px) {
+  :root[data-sidebar='collapsed'] .sidebar .flowmoney-wordmark {
+    display: none;
+  }
+  :root[data-sidebar='collapsed'] .sidebar .flowmoney-icon {
+    display: block;
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+}
+@media screen and (max-width: 480px) {
+  .brand .flowmoney-wordmark {
+    width: 138px;
+  }
+  .bp-brand .flowmoney-wordmark {
+    width: 216px;
+  }
+}
+@media screen and (max-width: 600px) {
+  .top .bar {
+    height: auto;
+    min-height: 72px;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-block: 12px;
+  }
+  .top .right {
+    margin-left: auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .top .right .btn {
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+}
+
+/* Amber is the action color; green/red retain their financial meaning. */
+:root {
+  --brand-accent: #fbbf24;
+  --brand-accent-hover: #f59e0b;
+  --brand-on-accent: #101211;
+  --brand-accent-text: #fbbf24;
+}
+:root[data-theme='mono'] {
+  --brand-accent-text: #92400e;
+}
+.btn-primary,
+.tabs button.active {
+  background: var(--brand-accent);
+  color: var(--brand-on-accent);
+  border-color: transparent;
+}
+.btn-primary:hover {
+  background: var(--brand-accent-hover);
+  color: var(--brand-on-accent);
+}
+:focus-visible {
+  outline-color: var(--brand-accent-text);
+}
+.side-nav a.active {
+  background: color-mix(in srgb, var(--brand-accent) 10%, var(--card));
+  color: var(--ink);
+  box-shadow: inset 3px 0 0 var(--brand-accent);
+}
+.side-nav a.active .ni,
+.side-nav a:hover {
+  color: var(--brand-accent-text);
+}
+.side-nav a:hover {
+  background: color-mix(in srgb, var(--brand-accent) 7%, transparent);
+}
+.theme-switch button[aria-pressed='true'] {
+  color: var(--brand-accent-text);
+}
+.top,
+.topbar {
+  backdrop-filter: none;
+  background: var(--paper);
+}
+.hero h1,
+.section-head h2 {
+  letter-spacing: -0.035em;
+}
+.hero h1 em {
+  color: var(--ink);
+  font-style: normal;
+}
+.hero .eyebrow {
+  color: var(--brand-accent-text);
+  letter-spacing: 0.02em;
+}
+.dash,
+.feature,
+.card {
+  box-shadow: none;
+}
+.dash-top {
+  background: var(--card-2);
+}
+.btn {
+  border-radius: 8px;
+}
